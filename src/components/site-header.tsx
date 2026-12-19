@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Command, Menu, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -55,7 +56,7 @@ export function SiteHeader() {
     <header className={`site-header${scrolled ? " is-scrolled" : ""}${hidden && !menuOpen ? " is-hidden" : ""}`}>
       <div className="header-inner container">
         <Link className="brand" href="/" aria-label={`${site.name} home`} onClick={closeMenu}>
-          <span>suman</span><i>.</i>
+          <Image src="/ss-logo.png" alt="" width={44} height={44} unoptimized />
         </Link>
         <nav id="primary-navigation" className={`main-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
           {navigation.map((item) => {
