@@ -13,6 +13,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.siteUrl),
+  verification: {
+    google:"p5W_OniOUfirUXVmcFmnyfhcjujraEEkUp8Yy4Xpx_8",
+  },
   title: {
     default: "Suman Sorav — Data Engineering & Analytics",
     template: "%s — Suman Sorav",
