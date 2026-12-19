@@ -1,0 +1,47 @@
+---
+title: "How I Built an End-to-End E-Commerce Analytics Platform"
+description: "A draft walkthrough of the Olist data platform structure, current pipeline layers, and work still in progress."
+date: "2026-12-18"
+category: "Project Case Studies"
+tags: ["Python", "SQL", "PostgreSQL", "ETL"]
+status: "draft"
+---
+
+This article is a working draft based on the public repository. The project is still in development, so this walkthrough distinguishes implemented pieces from planned work.
+
+## The data problem
+
+The Brazilian E-Commerce Public Dataset by Olist is split across related CSV files: customers, orders, items, products, sellers, payments, reviews, geolocation, and category translations. The goal is to turn those separate sources into structured, analytics-ready data.
+
+The repository currently contains Python ingestion scripts, SQL transformation and modeling files, and six SQL queries used to export business views. The README describes automation, database integration, and final Power BI reporting as ongoing or future work.
+
+## A layered approach
+
+The Bronze loader reads source files in 25,000-row chunks and preserves source columns as text in a `bronze` schema. The Silver loader reads prepared datasets and loads typed tables. SQL files define Gold-layer transformations, dimensions, and a sales fact table.
+
+```text
+Olist CSV files
+    -> Python / Pandas ingestion
+    -> bronze schema
+    -> cleaned and validated data
+    -> silver schema
+    -> Gold facts and dimensions
+    -> SQL analytics exports
+```
+
+Layer boundaries help keep raw inputs, cleaned records, and analytical structures distinguishable. They also make it easier to reason about where a data issue should be corrected.
+
+## Analytics views
+
+The export script defines six query outputs: monthly sales, product categories, customer segments, seller performance, delivery by state, and review distribution. Each query expresses a business question in SQL and writes its result as a CSV for further reporting.
+
+## What remains
+
+The project README identifies incremental processing, workflow automation, stronger end-to-end execution, and completed Power BI dashboards as future work. Before describing this as production-ready, I still need to complete and test those parts, reconcile current metrics against a fresh data run, and document a reproducible end-to-end setup.
+
+## Lessons I want to capture
+
+- Preserve enough raw context to investigate upstream data issues.
+- Make data quality visible instead of hiding it inside transformations.
+- Model for the questions analysts need to answer, not just for the source file layout.
+- Treat reproducibility and honest project status as part of engineering quality.

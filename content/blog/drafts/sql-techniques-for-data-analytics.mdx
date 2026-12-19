@@ -1,0 +1,32 @@
+---
+title: "SQL Techniques for Data Analytics"
+description: "A draft collection of query patterns for time series, distinct entities, and safe percentage calculations."
+date: "2026-12-18"
+category: "SQL"
+tags: ["SQL", "Analytics", "PostgreSQL"]
+status: "draft"
+---
+
+SQL analytics becomes easier to review when the query's grain and metric definitions are explicit.
+
+## Aggregate by time
+
+`DATE_TRUNC` groups timestamps into calendar periods. Decide which timestamp represents the business event before calculating the trend.
+
+```sql
+SELECT
+    DATE_TRUNC('month', purchase_date)::date AS month,
+    COUNT(DISTINCT order_id) AS orders,
+    ROUND(SUM(item_price), 2) AS merchandise_revenue
+FROM gold.fact_sales
+GROUP BY 1
+ORDER BY 1;
+```
+
+## Protect denominators
+
+Use `NULLIF(denominator, 0)` when a rate may have no eligible records. Decide whether a missing rate should be `NULL` or zero; those values communicate different things.
+
+## Avoid accidental double counting
+
+When a fact table contains item-level rows, counting rows is not the same as counting orders. Prefer a distinct entity count or first aggregate to the entity grain before joining dimensions with one-to-many relationships.

@@ -1,0 +1,34 @@
+---
+title: "Understanding Bronze, Silver, and Gold Architecture"
+description: "A practical explanation of layered data organization and the questions each layer should answer."
+date: "2026-12-18"
+category: "Data Engineering"
+tags: ["Data Architecture", "ETL", "Data Quality"]
+status: "draft"
+---
+
+Layered data architecture is a way to make the journey from source records to analytical outputs easier to understand. The names Bronze, Silver, and Gold are conventions; the important part is clear, documented boundaries.
+
+## Bronze: retain source context
+
+Bronze usually holds data close to its source form. That can mean preserving the original columns, storing ingestion metadata, and avoiding irreversible cleanup. It is useful when investigating a source change or replaying transformations.
+
+## Silver: clean and conform
+
+Silver is where parsing, standardization, deduplication, and validation are applied. A good Silver table has explicit types and defined rules for missing or invalid values. It should not silently discard information that is important to audit.
+
+## Gold: serve analytical questions
+
+Gold contains business-oriented models such as facts and dimensions or curated aggregates. The design should make metrics understandable and prevent accidental double-counting.
+
+```text
+Source -> Bronze -> Silver -> Gold -> Reports
+```
+
+## Make each boundary testable
+
+At each transition, document expected inputs, output schema, rejected records, and checks. For example, an order fact might require a unique order key, valid timestamps, and a documented grain such as one row per order item.
+
+## Tradeoffs
+
+Extra layers add storage and operational overhead. They are most useful when they improve lineage, reproducibility, and ownership enough to justify that cost. A small project can use fewer physical schemas while keeping the same conceptual boundaries.

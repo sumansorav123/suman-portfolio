@@ -1,0 +1,32 @@
+---
+title: "Designing a Star Schema in PostgreSQL"
+description: "A draft guide to choosing fact-table grain, defining dimensions, and checking joins."
+date: "2026-12-18"
+category: "PostgreSQL"
+tags: ["SQL", "Dimensional Modeling", "Analytics"]
+status: "draft"
+---
+
+A star schema organizes measurable events in a fact table and descriptive context in dimensions. The most important decision is the fact table's grain: what exactly does one row represent?
+
+## Define the grain first
+
+If one row represents an order item, then item price and freight belong to that grain. Counting orders requires `COUNT(DISTINCT order_id)` because one order may contain several items.
+
+```sql
+SELECT
+    DATE_TRUNC('month', purchase_date) AS month,
+    COUNT(DISTINCT order_id) AS orders,
+    SUM(item_price) AS merchandise_revenue
+FROM gold.fact_sales
+GROUP BY 1
+ORDER BY 1;
+```
+
+## Dimensions add context
+
+Customer, product, seller, and date dimensions make filters and descriptive attributes easier to manage. Stable keys and clear handling of unknown or missing members help maintain referential integrity.
+
+## Validate the model
+
+Check that each dimension key is unique, fact foreign keys resolve, and totals reconcile with the source at the chosen grain. Watch joins that multiply rows: a correct-looking sum can still be wrong if a join changes the number of fact rows.

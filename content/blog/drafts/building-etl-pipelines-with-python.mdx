@@ -1,0 +1,26 @@
+---
+title: "Building ETL Pipelines with Python"
+description: "A draft discussion of repeatable ingestion, transformation boundaries, and useful failure behavior."
+date: "2026-12-18"
+category: "ETL Pipelines"
+tags: ["Python", "ETL", "PostgreSQL"]
+status: "draft"
+---
+
+An ETL pipeline is more than a script that reads a file and writes a table. It needs clear inputs, predictable outputs, failure visibility, and a safe way to rerun work.
+
+## Make the input contract visible
+
+Validate that source files exist and that expected columns are present before processing. For large CSVs, chunked reads can bound memory use; choose chunk sizes based on available resources and downstream behavior.
+
+## Make writes intentional
+
+Use database transactions where possible. Decide whether a rerun should fail, replace, append, or upsert; do not let an implicit default define data correctness.
+
+## Report what happened
+
+Useful operational output includes the dataset name, rows read and written, duration, and a clear failure reason. Avoid logging credentials or full records containing personal data.
+
+## Add idempotency deliberately
+
+A pipeline is not idempotent merely because it can be run twice. Define stable keys, load boundaries, and how partial failures are recovered before adding retries.

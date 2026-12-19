@@ -1,0 +1,44 @@
+---
+title: "Building Data Quality Checks with Python and Pandas"
+description: "A draft pattern for explicit, reviewable checks on identifiers, missing fields, and date ordering."
+date: "2026-12-18"
+category: "Data Quality"
+tags: ["Python", "Pandas", "Validation"]
+status: "draft"
+---
+
+Data quality checks work best when a failure explains what needs attention. A count alone is not enough: checks should include a name, a pass/fail result, the number of affected rows, and a useful sample.
+
+## Start with explicit rules
+
+The example below checks a unique identifier and a basic timestamp ordering rule. Real projects should adapt the rules to the data contract rather than copying these assumptions unchanged.
+
+```python
+import pandas as pd
+
+orders = pd.read_csv("orders.csv", parse_dates=["purchase_at", "delivered_at"])
+
+duplicate_order_ids = orders["order_id"].duplicated(keep=False)
+missing_purchase_time = orders["purchase_at"].isna()
+delivery_before_purchase = (
+    orders["delivered_at"].notna()
+    & (orders["delivered_at"] < orders["purchase_at"])
+)
+
+checks = {
+    "unique order_id": int(duplicate_order_ids.sum()) == 0,
+    "purchase timestamp present": int(missing_purchase_time.sum()) == 0,
+    "delivery not before purchase": int(delivery_before_purchase.sum()) == 0,
+}
+
+for name, passed in checks.items():
+    print(f"{'PASS' if passed else 'REVIEW'}: {name}")
+```
+
+## Separate observations from policy
+
+Whether a missing delivery timestamp is an error depends on the order state. Some records may be canceled or still in transit. Checks should encode those business cases explicitly, rather than treating every null as equivalent.
+
+## Keep a review trail
+
+Save failed-row samples and aggregate counts separately from the clean output. That makes it possible to review the exceptions without blocking every downstream exploration.
